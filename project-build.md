@@ -105,14 +105,14 @@ tactic.io/
 ## Stage 2: The data layer
 **Goal:** A single place that saves and loads data, ready for every feature to use.
 
-- [ ] `js/utils.js`:
+- [x] `js/utils.js`:
   - `getLocalDate()`: returns today's date in the user's own timezone in the format `YYYY-MM-DD`.
   - `newId()`: returns a new ID using `crypto.randomUUID()`.
-- [ ] `js/store.js`: helper functions that read and write a list of records in `localStorage`, one list per type of data (goals, habits, etc.). Every function is `async`.
-- [ ] Try it out in the browser console: save a test record, reload the page, and load it back.
+- [x] `js/store.js`: helper functions that read and write a list of records in `localStorage`, one list per type of data (goals, habits, etc.). Every function is `async`. Generic functions: `getAll`, `getById`, `insert`, `update`, `remove`.
+- [x] Try it out in the browser console: save a test record, reload the page, and load it back.
 
 **Done when:**
-- [ ] A record saved through `store.js` is still there after a page reload.
+- [x] A record saved through `store.js` is still there after a page reload.
 
 ---
 
