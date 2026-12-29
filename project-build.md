@@ -83,7 +83,7 @@ tactic.io/
 - [x] Install the **Live Server** extension in VS Code. JavaScript modules don't work when you open an HTML file directly from disk, so you need a local server.
 - [x] Create the folders: `css/` and `js/`.
 - [x] Create a placeholder `index.html` that loads a script. (Done as part of Stage 1: `index.html` loads `js/nav.js`.)
-- [ ] Push the repo to GitHub.
+- [x] Push the repo to GitHub.
 
 **Done when:** Opening `index.html` with Live Server shows the page with no errors in the console.
 
@@ -98,7 +98,7 @@ tactic.io/
 - [x] `css/styles.css`: only the bare minimum to be usable, e.g. spacing so sections aren't cramped.
 
 **Done when:**
-- [ ] You can reach every page from the nav, and every page shows its placeholder sections and the banner.
+- [x] You can reach every page from the nav, and every page shows its placeholder sections and the banner.
 
 ---
 
