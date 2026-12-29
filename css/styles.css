@@ -1,0 +1,72 @@
+/* Bare-minimum styles for Part A. The real design comes in Stage 14. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+/* Header */
+.basic-attack-banner {
+  padding: 0.5rem 1rem;
+  background: #fff4d6;
+  border-bottom: 1px solid #e6d39a;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #ddd;
+}
+
+.site-title {
+  font-weight: bold;
+  text-decoration: none;
+  color: inherit;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-links a[aria-current="page"] {
+  font-weight: bold;
+}
+
+/* Placeholder sections: show where each feature will go */
+.placeholder {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 2px dashed #ccc;
+  border-radius: 6px;
+}
+
+.placeholder h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+.placeholder p {
+  margin-bottom: 0;
+  color: #666;
+}

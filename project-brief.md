@@ -37,11 +37,19 @@ Young and ambitious people who struggle with procrastination, consistency and fo
 - Create contingency plans for dealing with procrastination and distractions.
 - Example: If I don't feel motivated to code, I'll code for at least 10 minutes.
 
+### Basic Attack
+- Each user writes one **Basic Attack**: their go-to move whenever they catch themselves procrastinating, in any situation.
+- Tactics are specific "if this happens, then I'll do that" plans. The Basic Attack is the default fallback for when nothing more specific applies.
+- Example: "Stand up, put my phone in another room, and do the next task for 5 minutes."
+- It is always visible in the app, so the user remembers it at the moment they need it.
+- Users log each time they use their Basic Attack.
+
 ### Dashboard
 - Display active goals.
 - Show daily habits and routines.
 - Track completed habits.
 - Display overall progress.
+- Display the user's Basic Attack prominently.
 
 ## 4. Tech Stack
 - HTML
@@ -68,7 +76,9 @@ Future features may include:
 - Focus on building the MVP before introducing advanced features.
 - Avoid unnecessary dependencies and frameworks.
 
-## 7. Decisions (agreed 2026-12-27)
+## 7. Decisions (agreed 2026-12-27, updated 2026-12-29)
+- **Build order:** Functionality first. All features are built and working with minimal styling before styling, responsive design, deployment and polish.
+- **Basic Attack:** One per user, editable at any time, shown on every page, with uses logged.
 - **Name:** Ultimate Habit Tracker (working title).
 - **Habit frequency:** Daily only for the MVP. A habit can be completed once per day.
 - **Completions:** Every completion is stored as its own row, with the user's local date, so streaks and reports can be added later.
