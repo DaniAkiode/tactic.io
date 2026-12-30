@@ -7,7 +7,7 @@
 // Every function is async, like Supabase calls will be, so pages
 // can already use `await` and won't need changing later.
 
-import { newId } from './utils.js';
+import { newId, getLocalDate } from './utils.js';
 
 // Prefix for every key, so our data doesn't clash with anything else
 // saved in localStorage on the same address (e.g. other Live Server projects).
@@ -236,7 +236,62 @@ export async function unarchiveHabit(id) {
   return update('habits', id, { archived_at: null });
 }
 
-// Stage 5 adds: delete this habit's completions too.
+// Deleting a habit also deletes its completions (its history).
 export async function deleteHabit(id) {
+  const completions = readTable('habit_completions');
+  const remaining = completions.filter((completion) => completion.habit_id !== id);
+  if (remaining.length !== completions.length) writeTable('habit_completions', remaining);
+
   return remove('habits', id);
+}
+
+// ---------- Habit completions (Stage 5) ----------
+// One record per habit per day it was done. `completed_on` is the user's
+// local date ("YYYY-MM-DD"), so late-night ticks count for the right day.
+
+const DATE_FORMAT = /^\d{4}-\d{2}-\d{2}$/;
+
+function checkDate(date) {
+  if (!DATE_FORMAT.test(date)) {
+    throw new Error(`"${date}" isn't a date in the format YYYY-MM-DD.`);
+  }
+}
+
+export async function getCompletions() {
+  return getAll('habit_completions');
+}
+
+// All completions on one day, e.g. getCompletionsForDate(getLocalDate()) for today.
+export async function getCompletionsForDate(date) {
+  checkDate(date);
+  return readTable('habit_completions').filter((completion) => completion.completed_on === date);
+}
+
+// Mark a habit as done on a date (today by default).
+// Only one completion per habit per day: if it's already done, the existing one is returned.
+export async function completeHabit(habitId, date = getLocalDate()) {
+  checkDate(date);
+  if (!readTable('habits').some((habit) => habit.id === habitId)) {
+    throw new Error('That habit no longer exists.');
+  }
+
+  const existing = readTable('habit_completions').find(
+    (completion) => completion.habit_id === habitId && completion.completed_on === date,
+  );
+  if (existing) return existing;
+
+  return insert('habit_completions', { habit_id: habitId, completed_on: date });
+}
+
+// Un-mark a habit for a date (today by default). Returns true if something was removed.
+export async function uncompleteHabit(habitId, date = getLocalDate()) {
+  checkDate(date);
+  const completions = readTable('habit_completions');
+  const remaining = completions.filter(
+    (completion) => !(completion.habit_id === habitId && completion.completed_on === date),
+  );
+  if (remaining.length === completions.length) return false;
+
+  writeTable('habit_completions', remaining);
+  return true;
 }

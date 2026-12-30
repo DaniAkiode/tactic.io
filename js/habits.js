@@ -9,7 +9,11 @@ import {
   archiveHabit,
   unarchiveHabit,
   deleteHabit,
+  getCompletionsForDate,
+  completeHabit,
+  uncompleteHabit,
 } from './store.js';
+import { getLocalDate } from './utils.js';
 import { el, actionButton, safely } from './ui.js';
 
 // ---------- Page elements ----------
@@ -101,11 +105,24 @@ cancelEditButton.addEventListener('click', () => safely(resetForm));
 
 // ---------- Lists ----------
 
-function buildHabitItem(habit, goalsById) {
-  const item = el('li', 'item');
+// "Done today" checkbox, only shown for active habits.
+function buildDoneCheckbox(habit, doneToday) {
+  const label = el('label', 'done-toggle');
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.checked = doneToday;
+  checkbox.dataset.habitId = habit.id;
+  label.append(checkbox, ' Done today');
+  return label;
+}
+
+// `doneToday` is true/false for active habits, or null for archived ones (no checkbox).
+function buildHabitItem(habit, goalsById, doneToday = null) {
+  const item = el('li', doneToday ? 'item habit-done' : 'item');
 
   const header = el('div', 'item-header');
   header.append(el('strong', '', habit.title));
+  if (doneToday !== null) header.append(buildDoneCheckbox(habit, doneToday));
   item.append(header);
 
   const goal = goalsById.get(habit.goal_id);
@@ -129,15 +146,22 @@ function buildHabitItem(habit, goalsById) {
 }
 
 async function renderHabits() {
-  const [habits, goals] = await Promise.all([getHabits(), getGoals()]);
+  const [habits, goals, todaysCompletions] = await Promise.all([
+    getHabits(),
+    getGoals(),
+    getCompletionsForDate(getLocalDate()),
+  ]);
   const goalsById = new Map(goals.map((goal) => [goal.id, goal]));
+  const doneToday = new Set(todaysCompletions.map((completion) => completion.habit_id));
 
   // Oldest first, so the daily list keeps a stable order as you add habits.
   const sorted = [...habits].sort((a, b) => a.created_at.localeCompare(b.created_at));
   const active = sorted.filter((habit) => !habit.archived_at);
   const archived = sorted.filter((habit) => habit.archived_at);
 
-  habitList.replaceChildren(...active.map((habit) => buildHabitItem(habit, goalsById)));
+  habitList.replaceChildren(
+    ...active.map((habit) => buildHabitItem(habit, goalsById, doneToday.has(habit.id))),
+  );
   emptyMessage.hidden = active.length > 0;
 
   archivedList.replaceChildren(...archived.map((habit) => buildHabitItem(habit, goalsById)));
@@ -179,6 +203,39 @@ async function handleListClick(event) {
 
 habitList.addEventListener('click', handleListClick);
 archivedList.addEventListener('click', handleListClick);
+
+// Ticking or unticking "Done today". Uses today's date at the moment of the click.
+habitList.addEventListener('change', (event) => {
+  const checkbox = event.target.closest('input[type="checkbox"][data-habit-id]');
+  if (!checkbox) return;
+
+  const { habitId } = checkbox.dataset;
+  const nowChecked = checkbox.checked;
+
+  safely(async () => {
+    try {
+      if (nowChecked) {
+        await completeHabit(habitId, getLocalDate());
+      } else {
+        await uncompleteHabit(habitId, getLocalDate());
+      }
+      checkbox.closest('.item').classList.toggle('habit-done', nowChecked);
+    } catch (error) {
+      checkbox.checked = !nowChecked; // Saving failed, so undo the tick.
+      throw error;
+    }
+  });
+});
+
+// If the page stays open past midnight, refresh it when you come back,
+// so yesterday's ticks don't look like today's.
+let shownDate = getLocalDate();
+window.addEventListener('focus', () => {
+  if (getLocalDate() !== shownDate) {
+    shownDate = getLocalDate();
+    safely(renderHabits);
+  }
+});
 
 // ---------- Start ----------
 

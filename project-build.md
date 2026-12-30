@@ -157,18 +157,18 @@ tactic.io/
 ## Stage 5: Marking habits as completed
 **Goal:** Tick off a habit for today. The app keeps a history of every day.
 
-- [ ] Data in `store.js`: `getCompletions()`, `completeHabit(habitId, date)`, `uncompleteHabit(habitId, date)`.
+- [x] Data in `store.js`: `getCompletions()`, `getCompletionsForDate(date)`, `completeHabit(habitId, date)`, `uncompleteHabit(habitId, date)`.
   - Completion fields: `id`, `habit_id`, `completed_on` (a date, from `getLocalDate()`), `created_at`.
   - Rules to enforce in `store.js`: **only one completion per habit per day**, and **deleting a habit deletes its completions**.
-- [ ] On `habits.html`, add a checkbox next to each active habit:
+- [x] On `habits.html`, add a checkbox next to each active habit:
   - Ticking it saves a completion for today.
   - Unticking it removes today's completion.
   - Show the correct state when the page loads.
 
 **Done when:**
-- [ ] Ticking a habit, then refreshing, still shows it ticked.
-- [ ] Ticking the same habit twice in one day doesn't create a duplicate.
-- [ ] A habit ticked late at night is saved under the right day.
+- [x] Ticking a habit, then refreshing, still shows it ticked.
+- [x] Ticking the same habit twice in one day doesn't create a duplicate.
+- [x] A habit ticked late at night is saved under the right day.
 
 ---
 
