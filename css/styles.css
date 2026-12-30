@@ -70,3 +70,115 @@ main {
   margin-bottom: 0;
   color: #666;
 }
+
+/* Sections that hold real features */
+.panel {
+  margin: 1rem 0;
+}
+
+.muted {
+  color: #666;
+}
+
+/* Messages (e.g. errors) */
+.message {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #e0a0a0;
+  background: #fdeaea;
+  border-radius: 4px;
+}
+
+/* Forms: one field per line */
+.stacked-form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 500px;
+}
+
+.stacked-form label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  padding: 0.35rem;
+}
+
+button {
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Filters above a list */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.filters label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+/* Lists of items (goals, habits, ...) */
+.item-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  padding: 0.75rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.item p {
+  margin: 0.25rem 0;
+}
+
+.item .button-row {
+  margin-top: 0.5rem;
+}
+
+.item-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.status-tag {
+  padding: 0 0.4rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  text-transform: capitalize;
+}
+
+.goal-completed strong {
+  text-decoration: line-through;
+}
+
+.goal-archived {
+  opacity: 0.6;
+}

@@ -112,3 +112,69 @@ export async function remove(table, id) {
   writeTable(table, remaining);
   return true;
 }
+
+// ---------- Goals (Stage 3) ----------
+
+export const GOAL_CATEGORIES = [
+  'Health & Fitness',
+  'Career',
+  'Education',
+  'Finance',
+  'Relationships',
+  'Mindset',
+  'Creativity',
+  'Other',
+];
+
+export const GOAL_STATUSES = ['active', 'completed', 'archived'];
+
+// Tidy up and check goal fields before saving.
+// Only the fields passed in are checked, so this works for partial updates too.
+function cleanGoalFields(fields) {
+  const clean = {};
+
+  if ('title' in fields) {
+    clean.title = String(fields.title ?? '').trim();
+    if (!clean.title) throw new Error('A goal needs a title.');
+  }
+  if ('description' in fields) {
+    clean.description = String(fields.description ?? '').trim();
+  }
+  if ('category' in fields) {
+    if (!GOAL_CATEGORIES.includes(fields.category)) {
+      throw new Error(`"${fields.category}" isn't a valid category.`);
+    }
+    clean.category = fields.category;
+  }
+  if ('target_date' in fields) {
+    // An empty date means "no target date".
+    clean.target_date = fields.target_date || null;
+  }
+  if ('status' in fields) {
+    if (!GOAL_STATUSES.includes(fields.status)) {
+      throw new Error(`"${fields.status}" isn't a valid status.`);
+    }
+    clean.status = fields.status;
+  }
+
+  return clean;
+}
+
+export async function getGoals() {
+  return getAll('goals');
+}
+
+// New goals always start as "active".
+export async function createGoal({ title, description = '', category, target_date = null }) {
+  const fields = cleanGoalFields({ title, description, category, target_date });
+  return insert('goals', { ...fields, status: 'active' });
+}
+
+export async function updateGoal(id, changes) {
+  return update('goals', id, cleanGoalFields(changes));
+}
+
+// Stage 4 adds: unlink this goal's habits (they're kept, not deleted).
+export async function deleteGoal(id) {
+  return remove('goals', id);
+}

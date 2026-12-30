@@ -10,6 +10,18 @@ export function getLocalDate(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
+// Turn a "YYYY-MM-DD" date into a friendly one, e.g. "29 Dec 2026".
+// The parts are read by hand so the date isn't shifted by timezones.
+export function formatDate(dateString) {
+  if (!dateString) return '';
+  const [year, month, day] = dateString.split('-').map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
 // A new unique ID, in the same format Supabase uses (a UUID).
 export function newId() {
   return crypto.randomUUID();

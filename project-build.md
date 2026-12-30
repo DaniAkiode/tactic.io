@@ -119,9 +119,9 @@ tactic.io/
 ## Stage 3: Goals
 **Goal:** Full create / read / update / delete (CRUD) for goals.
 
-- [ ] Data in `store.js`: `getGoals()`, `createGoal()`, `updateGoal()`, `deleteGoal()`.
+- [x] Data in `store.js`: `getGoals()`, `createGoal()`, `updateGoal()`, `deleteGoal()`.
   - Goal fields: `id`, `title`, `description`, `category` (from the fixed list), `target_date`, `status` (active / completed / archived), `created_at`.
-- [ ] `goals.html` + `js/goals.js`:
+- [x] `goals.html` + `js/goals.js`:
   - Form to create a goal.
   - List of goals with category and target date.
   - Edit a goal (same form, pre-filled).
@@ -130,7 +130,7 @@ tactic.io/
   - Filter by category or status (optional).
 
 **Done when:**
-- [ ] You can create, edit, complete, archive and delete goals, and they're still there after a reload.
+- [x] You can create, edit, complete, archive and delete goals, and they're still there after a reload.
 
 ---
 
