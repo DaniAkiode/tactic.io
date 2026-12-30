@@ -10,11 +10,10 @@ import {
   unarchiveHabit,
   deleteHabit,
   getCompletionsForDate,
-  completeHabit,
-  uncompleteHabit,
 } from './store.js';
 import { getLocalDate } from './utils.js';
 import { el, actionButton, safely } from './ui.js';
+import { buildDoneCheckbox, saveDoneCheckbox, habitCheckboxFrom } from './habit-checkbox.js';
 
 // ---------- Page elements ----------
 
@@ -105,24 +104,13 @@ cancelEditButton.addEventListener('click', () => safely(resetForm));
 
 // ---------- Lists ----------
 
-// "Done today" checkbox, only shown for active habits.
-function buildDoneCheckbox(habit, doneToday) {
-  const label = el('label', 'done-toggle');
-  const checkbox = document.createElement('input');
-  checkbox.type = 'checkbox';
-  checkbox.checked = doneToday;
-  checkbox.dataset.habitId = habit.id;
-  label.append(checkbox, ' Done today');
-  return label;
-}
-
 // `doneToday` is true/false for active habits, or null for archived ones (no checkbox).
 function buildHabitItem(habit, goalsById, doneToday = null) {
   const item = el('li', doneToday ? 'item habit-done' : 'item');
 
   const header = el('div', 'item-header');
   header.append(el('strong', '', habit.title));
-  if (doneToday !== null) header.append(buildDoneCheckbox(habit, doneToday));
+  if (doneToday !== null) header.append(buildDoneCheckbox(habit.id, doneToday));
   item.append(header);
 
   const goal = goalsById.get(habit.goal_id);
@@ -206,24 +194,12 @@ archivedList.addEventListener('click', handleListClick);
 
 // Ticking or unticking "Done today". Uses today's date at the moment of the click.
 habitList.addEventListener('change', (event) => {
-  const checkbox = event.target.closest('input[type="checkbox"][data-habit-id]');
+  const checkbox = habitCheckboxFrom(event);
   if (!checkbox) return;
 
-  const { habitId } = checkbox.dataset;
-  const nowChecked = checkbox.checked;
-
   safely(async () => {
-    try {
-      if (nowChecked) {
-        await completeHabit(habitId, getLocalDate());
-      } else {
-        await uncompleteHabit(habitId, getLocalDate());
-      }
-      checkbox.closest('.item').classList.toggle('habit-done', nowChecked);
-    } catch (error) {
-      checkbox.checked = !nowChecked; // Saving failed, so undo the tick.
-      throw error;
-    }
+    const done = await saveDoneCheckbox(checkbox);
+    checkbox.closest('.item').classList.toggle('habit-done', done);
   });
 });
 

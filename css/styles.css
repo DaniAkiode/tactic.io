@@ -192,3 +192,13 @@ button {
 .habit-done strong {
   text-decoration: line-through;
 }
+
+/* Dashboard: habit checkboxes where the label is the habit title */
+.habit-check {
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.habit-done .habit-check {
+  text-decoration: line-through;
+}

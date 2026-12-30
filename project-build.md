@@ -33,7 +33,7 @@ I've used my suggested answers to the open questions until you say otherwise.
 |---|---|
 | Every habit is **daily** and can be completed **once per day**. No weekly habits in the MVP. | Stages 4–5 |
 | A habit links to **at most one goal**, or to no goal. | Stage 4 |
-| Goal progress = linked habit completions over the **last 7 days** ÷ possible completions. | Stage 6 |
+| Goal progress = linked habit completions over the **last 7 days** ÷ possible completions. Only active (not archived) habits count, and each habit only counts from the day it was created (a habit added today = 1 possible check-in, not 7). | Stage 6 |
 | Fixed goal categories: Health & Fitness, Career, Education, Finance, Relationships, Mindset, Creativity, Other. | Stage 3 |
 | Each user has **one** Basic Attack. They can edit it, but there is only ever one. | Stage 10 |
 
@@ -59,6 +59,8 @@ tactic.io/
 │   ├── store.js        → ALL saving and loading (browser storage now, Supabase later)
 │   ├── utils.js        → shared helpers (today's local date, etc.)
 │   ├── ui.js           → shared page helpers (building elements, error messages)
+│   ├── habit-checkbox.js → the "done today" checkbox (Habits page + Dashboard)
+│   ├── progress.js     → progress calculations (e.g. 7-day goal progress)
 │   ├── nav.js          → shared navigation bar + Basic Attack banner
 │   ├── dashboard.js
 │   ├── goals.js
@@ -175,16 +177,17 @@ tactic.io/
 ## Stage 6: Dashboard (first version)
 **Goal:** One page that shows today at a glance.
 
-- [ ] `index.html` + `js/dashboard.js`:
+- [x] `index.html` + `js/dashboard.js`:
   - A greeting and today's date.
   - **Today's habits:** all active habits with checkboxes, reusing the logic from Stage 5.
   - **Today's progress:** "4 of 6 habits done". A plain text count is fine; progress bars come in Part C.
   - **Active goals:** each goal with its category, target date and **7-day progress %** (see Assumptions).
-- [ ] Empty states, e.g. "No habits yet. Create your first habit →".
+- [x] Empty states, e.g. "No habits yet. Create your first habit →".
+- [x] Checkbox logic moved into `js/habit-checkbox.js` (shared with the Habits page), and progress maths into `js/progress.js`.
 
 **Done when:**
-- [ ] Ticking a habit on the dashboard updates today's progress and the matching goal's progress straight away.
-- [ ] With no data saved, the dashboard shows helpful empty states, not a blank page.
+- [x] Ticking a habit on the dashboard updates today's progress and the matching goal's progress straight away.
+- [x] With no data saved, the dashboard shows helpful empty states, not a blank page.
 
 ---
 
