@@ -6,25 +6,57 @@
   <title>Habits · Ultimate Habit Tracker</title>
   <link rel="stylesheet" href="css/styles.css">
   <script type="module" src="js/nav.js"></script>
+  <script type="module" src="js/habits.js"></script>
 </head>
 <body>
   <main>
     <h1>Habits</h1>
     <p>The daily actions that move your goals forward.</p>
 
-    <section class="placeholder">
-      <h2>New habit</h2>
-      <p>Form with title, description and linked goal goes here (Stage 4).</p>
+    <p id="message" class="message" role="alert" hidden></p>
+
+    <section class="panel">
+      <h2 id="form-heading">New habit</h2>
+      <form id="habit-form" class="stacked-form">
+        <label>
+          Title
+          <input type="text" name="title" required maxlength="100"
+                 placeholder="e.g. Code for 30 minutes">
+        </label>
+
+        <label>
+          Description <span class="muted">(optional)</span>
+          <textarea name="description" rows="2" maxlength="500"
+                    placeholder="Any details, like when or where you'll do it"></textarea>
+        </label>
+
+        <label>
+          Linked goal <span class="muted">(optional)</span>
+          <select name="goal_id">
+            <!-- Filled in by habits.js from your goals -->
+          </select>
+        </label>
+
+        <div class="button-row">
+          <button type="submit" id="submit-button">Add habit</button>
+          <button type="button" id="cancel-edit" hidden>Cancel</button>
+        </div>
+      </form>
     </section>
 
-    <section class="placeholder">
+    <section class="panel">
       <h2>Your habits</h2>
-      <p>Active habits with today's checkbox, edit, archive and delete go here (Stages 4–5).</p>
+      <!-- Stage 5 adds a "done today" checkbox to each habit. -->
+      <ul id="habit-list" class="item-list"></ul>
+      <p id="habit-empty" class="muted" hidden>No habits yet. Add your first habit above.</p>
     </section>
 
-    <section class="placeholder">
-      <h2>Archived habits</h2>
-      <p>Hidden by default, with an unarchive option (Stage 4).</p>
+    <section class="panel">
+      <details id="archived-section">
+        <summary id="archived-summary">Archived habits</summary>
+        <p class="muted">Archived habits are hidden from your daily list but keep their history.</p>
+        <ul id="archived-list" class="item-list"></ul>
+      </details>
     </section>
   </main>
 </body>

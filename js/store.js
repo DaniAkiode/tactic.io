@@ -174,7 +174,69 @@ export async function updateGoal(id, changes) {
   return update('goals', id, cleanGoalFields(changes));
 }
 
-// Stage 4 adds: unlink this goal's habits (they're kept, not deleted).
+// Deleting a goal keeps its habits, but unlinks them (goal_id becomes null).
 export async function deleteGoal(id) {
+  const habits = readTable('habits');
+  let changed = false;
+  for (const habit of habits) {
+    if (habit.goal_id === id) {
+      habit.goal_id = null;
+      changed = true;
+    }
+  }
+  if (changed) writeTable('habits', habits);
+
   return remove('goals', id);
+}
+
+// ---------- Habits (Stage 4) ----------
+
+// Tidy up and check habit fields before saving (partial updates too).
+function cleanHabitFields(fields) {
+  const clean = {};
+
+  if ('title' in fields) {
+    clean.title = String(fields.title ?? '').trim();
+    if (!clean.title) throw new Error('A habit needs a title.');
+  }
+  if ('description' in fields) {
+    clean.description = String(fields.description ?? '').trim();
+  }
+  if ('goal_id' in fields) {
+    // An empty value means "not linked to a goal".
+    clean.goal_id = fields.goal_id || null;
+    if (clean.goal_id && !readTable('goals').some((goal) => goal.id === clean.goal_id)) {
+      throw new Error('The linked goal no longer exists.');
+    }
+  }
+
+  return clean;
+}
+
+export async function getHabits() {
+  return getAll('habits');
+}
+
+// New habits start unarchived (archived_at is null).
+export async function createHabit({ title, description = '', goal_id = null }) {
+  const fields = cleanHabitFields({ title, description, goal_id });
+  return insert('habits', { ...fields, archived_at: null });
+}
+
+export async function updateHabit(id, changes) {
+  return update('habits', id, cleanHabitFields(changes));
+}
+
+// Archived habits are hidden from daily lists but keep their history.
+export async function archiveHabit(id) {
+  return update('habits', id, { archived_at: new Date().toISOString() });
+}
+
+export async function unarchiveHabit(id) {
+  return update('habits', id, { archived_at: null });
+}
+
+// Stage 5 adds: delete this habit's completions too.
+export async function deleteHabit(id) {
+  return remove('habits', id);
 }

@@ -58,6 +58,7 @@ tactic.io/
 ├── js/
 │   ├── store.js        → ALL saving and loading (browser storage now, Supabase later)
 │   ├── utils.js        → shared helpers (today's local date, etc.)
+│   ├── ui.js           → shared page helpers (building elements, error messages)
 │   ├── nav.js          → shared navigation bar + Basic Attack banner
 │   ├── dashboard.js
 │   ├── goals.js
@@ -137,18 +138,19 @@ tactic.io/
 ## Stage 4: Habits
 **Goal:** CRUD for daily habits, optionally linked to a goal.
 
-- [ ] Data in `store.js`: `getHabits()`, `createHabit()`, `updateHabit()`, `deleteHabit()`, `archiveHabit()`.
+- [x] Data in `store.js`: `getHabits()`, `createHabit()`, `updateHabit()`, `deleteHabit()`, `archiveHabit()`, `unarchiveHabit()`.
   - Habit fields: `id`, `goal_id` (optional), `title`, `description`, `archived_at`, `created_at`.
   - Rule to enforce in `store.js`: **deleting a goal unlinks its habits** (sets their `goal_id` to empty) rather than deleting them.
-- [ ] `habits.html` + `js/habits.js`:
+- [x] `habits.html` + `js/habits.js`:
   - Create, edit and delete habits.
   - Dropdown to link a habit to one of your goals, or to none.
   - Archive and unarchive. Archived habits are hidden by default.
-- [ ] Optional: on `goals.html`, show how many habits each goal has.
+- [x] Optional: on `goals.html`, show how many habits each goal has.
+- [x] Shared page helpers moved into `js/ui.js`, so every page script can use them.
 
 **Done when:**
-- [ ] You can create habits with and without a goal, edit them, archive them and delete them.
-- [ ] Deleting a goal doesn't delete its habits.
+- [x] You can create habits with and without a goal, edit them, archive them and delete them.
+- [x] Deleting a goal doesn't delete its habits.
 
 ---
 

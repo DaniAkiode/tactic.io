@@ -1,6 +1,8 @@
 // Shared header: the Basic Attack banner and the navigation bar.
 // Every page loads this file, so the header only lives in one place.
 
+import { el } from './ui.js';
+
 const SITE_NAME = 'Ultimate Habit Tracker';
 
 const NAV_LINKS = [
@@ -12,15 +14,6 @@ const NAV_LINKS = [
   { href: 'tactics.html', label: 'Tactics' },
   { href: 'basic-attack.html', label: 'Basic Attack' },
 ];
-
-// Small helper to create an element with a class and text.
-// Using textContent (not innerHTML) keeps user-written text safe later on.
-function el(tag, className, text) {
-  const element = document.createElement(tag);
-  if (className) element.className = className;
-  if (text) element.textContent = text;
-  return element;
-}
 
 // The file name of the page we're on, e.g. "goals.html". "/" counts as the dashboard.
 function currentPage() {

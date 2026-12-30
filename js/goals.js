@@ -6,8 +6,10 @@ import {
   createGoal,
   updateGoal,
   deleteGoal,
+  getHabits,
 } from './store.js';
 import { formatDate, getLocalDate } from './utils.js';
+import { el, actionButton, safely } from './ui.js';
 
 // ---------- Page elements ----------
 
@@ -19,40 +21,11 @@ const filterCategory = document.getElementById('filter-category');
 const filterStatus = document.getElementById('filter-status');
 const goalList = document.getElementById('goal-list');
 const emptyMessage = document.getElementById('goal-empty');
-const message = document.getElementById('message');
 
 // ID of the goal being edited, or null when creating a new one.
 let editingId = null;
 
 // ---------- Small helpers ----------
-
-function el(tag, className, text) {
-  const element = document.createElement(tag);
-  if (className) element.className = className;
-  if (text) element.textContent = text;
-  return element;
-}
-
-function showMessage(text) {
-  message.textContent = text;
-  message.hidden = false;
-}
-
-function clearMessage() {
-  message.hidden = true;
-  message.textContent = '';
-}
-
-// Run an action, and show its error on the page instead of failing silently.
-async function safely(action) {
-  clearMessage();
-  try {
-    await action();
-  } catch (error) {
-    console.error(error);
-    showMessage(error.message || 'Something went wrong. Please try again.');
-  }
-}
 
 function fillCategoryOptions(select) {
   for (const category of GOAL_CATEGORIES) {
@@ -125,14 +98,7 @@ function matchesFilters(goal) {
 // Buttons for each goal. `data-action` tells the click handler what to do.
 function buildActions(goal) {
   const actions = el('div', 'button-row');
-
-  const addButton = (label, action) => {
-    const button = el('button', '', label);
-    button.type = 'button';
-    button.dataset.action = action;
-    button.dataset.id = goal.id;
-    actions.append(button);
-  };
+  const addButton = (label, action) => actions.append(actionButton(label, action, goal.id));
 
   addButton('Edit', 'edit');
 
@@ -149,7 +115,8 @@ function buildActions(goal) {
   return actions;
 }
 
-function buildGoalItem(goal) {
+// `habitCount` is how many active (not archived) habits are linked to this goal.
+function buildGoalItem(goal, habitCount) {
   const item = el('li', `item goal-${goal.status}`);
 
   const header = el('div', 'item-header');
@@ -165,6 +132,7 @@ function buildGoalItem(goal) {
     }
     details.push(target);
   }
+  details.push(habitCount === 1 ? '1 habit' : `${habitCount} habits`);
   item.append(el('p', 'muted', details.join(' · ')));
 
   if (goal.description) {
@@ -176,14 +144,24 @@ function buildGoalItem(goal) {
 }
 
 async function renderGoals() {
-  const allGoals = await getGoals();
+  const [allGoals, habits] = await Promise.all([getGoals(), getHabits()]);
+
+  // Count active habits per goal.
+  const habitCounts = new Map();
+  for (const habit of habits) {
+    if (habit.goal_id && !habit.archived_at) {
+      habitCounts.set(habit.goal_id, (habitCounts.get(habit.goal_id) ?? 0) + 1);
+    }
+  }
 
   // Newest first.
   const goals = allGoals
     .filter(matchesFilters)
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
 
-  goalList.replaceChildren(...goals.map(buildGoalItem));
+  goalList.replaceChildren(
+    ...goals.map((goal) => buildGoalItem(goal, habitCounts.get(goal.id) ?? 0)),
+  );
 
   if (allGoals.length === 0) {
     emptyMessage.textContent = 'No goals yet. Add your first goal above.';
@@ -222,7 +200,7 @@ goalList.addEventListener('click', (event) => {
         await updateGoal(id, { status: 'archived' });
         break;
       case 'delete':
-        if (!confirm(`Delete "${goal.title}"? This can't be undone.`)) return;
+        if (!confirm(`Delete "${goal.title}"? This can't be undone.\n\nIts habits will be kept, but no longer linked to a goal.`)) return;
         await deleteGoal(id);
         if (editingId === id) resetForm();
         break;
