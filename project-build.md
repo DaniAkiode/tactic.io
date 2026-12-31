@@ -61,6 +61,7 @@ tactic.io/
 │   ├── ui.js           → shared page helpers (building elements, error messages)
 │   ├── habit-checkbox.js → the "done today" checkbox (Habits page + Dashboard)
 │   ├── progress.js     → progress calculations (e.g. 7-day goal progress)
+│   ├── log-ui.js       → note form + past entries (rule breaks, tactic uses, Basic Attack uses)
 │   ├── nav.js          → shared navigation bar + Basic Attack banner
 │   ├── dashboard.js
 │   ├── goals.js
@@ -213,18 +214,19 @@ tactic.io/
 ## Stage 8: Personal rules and logging rule breaks
 **Goal:** Create rules, and record honestly when one is broken.
 
-- [ ] Data in `store.js`: CRUD for rules, plus `logRuleBreak()`, `getRuleBreaks()` and `deleteRuleBreak()`.
+- [x] Data in `store.js`: CRUD for rules, plus `logRuleBreak()`, `getRuleBreaks()` and `deleteRuleBreak()`.
   - Rule fields: `id`, `title`, `description`, `created_at`.
   - Rule-break fields: `id`, `rule_id`, `broken_on` (date), `note`, `created_at`.
   - Rule to enforce in `store.js`: deleting a rule deletes its breaks.
-- [ ] `rules.html` + `js/rules.js`:
+  - Shared log helpers in `store.js` and a shared `js/log-ui.js` (note form + past entries), ready for Stages 9–10.
+- [x] `rules.html` + `js/rules.js`:
   - Create, edit and delete rules.
   - An "I broke this rule" button that saves a break for today, with an optional note.
   - For each rule, show how many times it's been broken in the last 7 days and the date of the last break.
   - View or delete past breaks, in case one was logged by mistake.
 
 **Done when:**
-- [ ] You can create a rule, log a break with a note, see it counted, and delete it.
+- [x] You can create a rule, log a break with a note, see it counted, and delete it.
 
 ---
 

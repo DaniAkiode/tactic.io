@@ -421,3 +421,91 @@ export async function moveHabitInRoutine(routineId, habitId, direction) {
   writeTable('routine_habits', links);
   return true;
 }
+
+// ---------- Logs (shared by rule breaks, tactic uses and Basic Attack uses) ----------
+// A log entry records that something happened on a date, with an optional note,
+// e.g. "broke this rule on 2026-12-31: scrolled TikTok before work".
+
+const NOTE_MAX_LENGTH = 500;
+
+function cleanNote(note) {
+  const clean = String(note ?? '').trim();
+  if (clean.length > NOTE_MAX_LENGTH) {
+    throw new Error(`Notes can be at most ${NOTE_MAX_LENGTH} characters.`);
+  }
+  return clean;
+}
+
+// Delete every record in a table that matches a test. Returns how many were deleted.
+function removeWhere(table, shouldRemove) {
+  const rows = readTable(table);
+  const remaining = rows.filter((row) => !shouldRemove(row));
+  if (remaining.length !== rows.length) writeTable(table, remaining);
+  return rows.length - remaining.length;
+}
+
+// Add a log entry for a parent record (e.g. a rule), checking the parent exists.
+// `parentField` and `dateField` are the entry's field names, e.g. 'rule_id' and 'broken_on'.
+function addLogEntry({ table, parentTable, parentField, parentId, dateField, date, note }) {
+  checkDate(date);
+  if (!readTable(parentTable).some((row) => row.id === parentId)) {
+    throw new Error('That item no longer exists.');
+  }
+  return insert(table, { [parentField]: parentId, [dateField]: date, note: cleanNote(note) });
+}
+
+// ---------- Personal rules (Stage 8) ----------
+
+function cleanRuleFields(fields) {
+  const clean = {};
+
+  if ('title' in fields) {
+    clean.title = String(fields.title ?? '').trim();
+    if (!clean.title) throw new Error('A rule needs a title.');
+  }
+  if ('description' in fields) {
+    clean.description = String(fields.description ?? '').trim();
+  }
+
+  return clean;
+}
+
+export async function getRules() {
+  return getAll('rules');
+}
+
+export async function createRule({ title, description = '' }) {
+  return insert('rules', cleanRuleFields({ title, description }));
+}
+
+export async function updateRule(id, changes) {
+  return update('rules', id, cleanRuleFields(changes));
+}
+
+// Deleting a rule also deletes its logged breaks.
+export async function deleteRule(id) {
+  removeWhere('rule_breaks', (entry) => entry.rule_id === id);
+  return remove('rules', id);
+}
+
+export async function getRuleBreaks() {
+  return getAll('rule_breaks');
+}
+
+// Log that a rule was broken (today by default). A rule can be broken more than once a day.
+export async function logRuleBreak(ruleId, note = '', date = getLocalDate()) {
+  return addLogEntry({
+    table: 'rule_breaks',
+    parentTable: 'rules',
+    parentField: 'rule_id',
+    parentId: ruleId,
+    dateField: 'broken_on',
+    date,
+    note,
+  });
+}
+
+// Delete one logged break, e.g. one logged by mistake.
+export async function deleteRuleBreak(id) {
+  return remove('rule_breaks', id);
+}
