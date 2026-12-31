@@ -233,17 +233,17 @@ tactic.io/
 ## Stage 9: Tactics and logging tactic use
 **Goal:** Create if-then plans, and record when one is used.
 
-- [ ] Data in `store.js`: CRUD for tactics, plus `logTacticUse()`, `getTacticUses()` and `deleteTacticUse()`.
+- [x] Data in `store.js`: CRUD for tactics, plus `logTacticUse()`, `getTacticUses()` and `deleteTacticUse()`.
   - Tactic fields: `id`, `trigger` ("If I…"), `action` ("…then I will…"), `created_at`.
   - Tactic-use fields: `id`, `tactic_id`, `used_on` (date), `note`, `created_at`.
   - Rule to enforce in `store.js`: deleting a tactic deletes its uses.
-- [ ] `tactics.html` + `js/tactics.js`:
+- [x] `tactics.html` + `js/tactics.js`:
   - Create, edit and delete tactics, shown as "**If** … **then** …".
   - An "I used this tactic" button with an optional note.
   - For each tactic, show how often it's been used and when it was last used.
 
 **Done when:**
-- [ ] You can create a tactic, log a use, see it counted, and delete it.
+- [x] You can create a tactic, log a use, see it counted, and delete it.
 
 ---
 

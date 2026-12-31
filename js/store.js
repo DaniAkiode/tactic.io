@@ -509,3 +509,61 @@ export async function logRuleBreak(ruleId, note = '', date = getLocalDate()) {
 export async function deleteRuleBreak(id) {
   return remove('rule_breaks', id);
 }
+
+// ---------- Tactics (Stage 9) ----------
+// If-then plans: "If <trigger>, then <action>".
+
+function cleanTacticFields(fields) {
+  const clean = {};
+
+  if ('trigger' in fields) {
+    clean.trigger = String(fields.trigger ?? '').trim();
+    if (!clean.trigger) throw new Error('A tactic needs an "If…" part.');
+  }
+  if ('action' in fields) {
+    clean.action = String(fields.action ?? '').trim();
+    if (!clean.action) throw new Error('A tactic needs a "then…" part.');
+  }
+
+  return clean;
+}
+
+export async function getTactics() {
+  return getAll('tactics');
+}
+
+export async function createTactic({ trigger, action }) {
+  return insert('tactics', cleanTacticFields({ trigger, action }));
+}
+
+export async function updateTactic(id, changes) {
+  return update('tactics', id, cleanTacticFields(changes));
+}
+
+// Deleting a tactic also deletes its logged uses.
+export async function deleteTactic(id) {
+  removeWhere('tactic_uses', (entry) => entry.tactic_id === id);
+  return remove('tactics', id);
+}
+
+export async function getTacticUses() {
+  return getAll('tactic_uses');
+}
+
+// Log that a tactic was used (today by default). It can be used more than once a day.
+export async function logTacticUse(tacticId, note = '', date = getLocalDate()) {
+  return addLogEntry({
+    table: 'tactic_uses',
+    parentTable: 'tactics',
+    parentField: 'tactic_id',
+    parentId: tacticId,
+    dateField: 'used_on',
+    date,
+    note,
+  });
+}
+
+// Delete one logged use, e.g. one logged by mistake.
+export async function deleteTacticUse(id) {
+  return remove('tactic_uses', id);
+}

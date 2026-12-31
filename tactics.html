@@ -6,20 +6,41 @@
   <title>Tactics · Ultimate Habit Tracker</title>
   <link rel="stylesheet" href="css/styles.css">
   <script type="module" src="js/nav.js"></script>
+  <script type="module" src="js/tactics.js"></script>
 </head>
 <body>
   <main>
     <h1>Tactics</h1>
-    <p>If-then plans for beating procrastination and distractions.</p>
+    <p>If-then plans for beating procrastination and distractions. Decide now what you'll do when it happens.</p>
 
-    <section class="placeholder">
-      <h2>New tactic</h2>
-      <p>Form with "If I…" and "…then I will…" goes here (Stage 9).</p>
+    <p id="message" class="message" role="alert" hidden></p>
+
+    <section class="panel">
+      <h2 id="form-heading">New tactic</h2>
+      <form id="tactic-form" class="stacked-form">
+        <label>
+          If…
+          <input type="text" name="trigger" required maxlength="200"
+                 placeholder="e.g. I don't feel motivated to code">
+        </label>
+
+        <label>
+          …then I will
+          <input type="text" name="action" required maxlength="200"
+                 placeholder="e.g. code for at least 10 minutes">
+        </label>
+
+        <div class="button-row">
+          <button type="submit" id="submit-button">Add tactic</button>
+          <button type="button" id="cancel-edit" hidden>Cancel</button>
+        </div>
+      </form>
     </section>
 
-    <section class="placeholder">
+    <section class="panel">
       <h2>Your tactics</h2>
-      <p>Each tactic with "I used this tactic", use count and last used date goes here (Stage 9).</p>
+      <ul id="tactic-list" class="item-list"></ul>
+      <p id="tactic-empty" class="muted" hidden>No tactics yet. Add your first tactic above.</p>
     </section>
   </main>
 </body>
