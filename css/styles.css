@@ -202,3 +202,25 @@ button {
 .habit-done .habit-check {
   text-decoration: line-through;
 }
+
+/* Routines: ordered habits inside a routine */
+.routine-habits {
+  margin: 0.5rem 0;
+  padding-left: 1.5rem;
+}
+
+.routine-habits li {
+  margin: 0.25rem 0;
+}
+
+.routine-habit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.add-habit {
+  align-items: center;
+}

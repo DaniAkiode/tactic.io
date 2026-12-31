@@ -236,11 +236,21 @@ export async function unarchiveHabit(id) {
   return update('habits', id, { archived_at: null });
 }
 
-// Deleting a habit also deletes its completions (its history).
+// Deleting a habit also deletes its completions (its history)
+// and removes it from every routine.
 export async function deleteHabit(id) {
   const completions = readTable('habit_completions');
   const remaining = completions.filter((completion) => completion.habit_id !== id);
   if (remaining.length !== completions.length) writeTable('habit_completions', remaining);
+
+  const links = readTable('routine_habits');
+  const affectedRoutines = new Set(
+    links.filter((link) => link.habit_id === id).map((link) => link.routine_id),
+  );
+  if (affectedRoutines.size > 0) {
+    writeTable('routine_habits', links.filter((link) => link.habit_id !== id));
+    for (const routineId of affectedRoutines) renumberRoutine(routineId);
+  }
 
   return remove('habits', id);
 }
@@ -293,5 +303,121 @@ export async function uncompleteHabit(habitId, date = getLocalDate()) {
   if (remaining.length === completions.length) return false;
 
   writeTable('habit_completions', remaining);
+  return true;
+}
+
+// ---------- Routines (Stage 7) ----------
+// A routine is a named, ordered group of habits, e.g. "Morning routine".
+// The order is stored in `routine_habits` links: { routine_id, habit_id, position }.
+// A habit can be in more than one routine.
+
+function cleanRoutineFields(fields) {
+  const clean = {};
+
+  if ('name' in fields) {
+    clean.name = String(fields.name ?? '').trim();
+    if (!clean.name) throw new Error('A routine needs a name.');
+  }
+  if ('description' in fields) {
+    clean.description = String(fields.description ?? '').trim();
+  }
+
+  return clean;
+}
+
+// The links for one routine, in order.
+function linksForRoutine(routineId, links = readTable('routine_habits')) {
+  return links
+    .filter((link) => link.routine_id === routineId)
+    .sort((a, b) => a.position - b.position);
+}
+
+// Re-number a routine's links 0, 1, 2… so there are no gaps after a removal.
+function renumberRoutine(routineId) {
+  const links = readTable('routine_habits');
+  linksForRoutine(routineId, links).forEach((link, index) => {
+    link.position = index;
+  });
+  writeTable('routine_habits', links);
+}
+
+export async function getRoutines() {
+  return getAll('routines');
+}
+
+// All routine-habit links. Sort by `position` to get each routine's order.
+export async function getRoutineHabits() {
+  return getAll('routine_habits');
+}
+
+export async function createRoutine({ name, description = '' }) {
+  return insert('routines', cleanRoutineFields({ name, description }));
+}
+
+export async function updateRoutine(id, changes) {
+  return update('routines', id, cleanRoutineFields(changes));
+}
+
+// Deleting a routine removes its links, but never the habits themselves.
+export async function deleteRoutine(id) {
+  const links = readTable('routine_habits');
+  const remaining = links.filter((link) => link.routine_id !== id);
+  if (remaining.length !== links.length) writeTable('routine_habits', remaining);
+
+  return remove('routines', id);
+}
+
+// Add a habit to the end of a routine.
+export async function addHabitToRoutine(routineId, habitId) {
+  if (!readTable('routines').some((routine) => routine.id === routineId)) {
+    throw new Error('That routine no longer exists.');
+  }
+  if (!readTable('habits').some((habit) => habit.id === habitId)) {
+    throw new Error('That habit no longer exists.');
+  }
+
+  const existing = linksForRoutine(routineId);
+  if (existing.some((link) => link.habit_id === habitId)) {
+    throw new Error('That habit is already in this routine.');
+  }
+
+  return insert('routine_habits', {
+    routine_id: routineId,
+    habit_id: habitId,
+    position: existing.length,
+  });
+}
+
+// Take a habit out of a routine (the habit itself is kept).
+export async function removeHabitFromRoutine(routineId, habitId) {
+  const links = readTable('routine_habits');
+  const remaining = links.filter(
+    (link) => !(link.routine_id === routineId && link.habit_id === habitId),
+  );
+  if (remaining.length === links.length) return false;
+
+  writeTable('routine_habits', remaining);
+  renumberRoutine(routineId);
+  return true;
+}
+
+// Move a habit one step up (direction -1) or down (direction +1) in a routine.
+// Moving the first habit up, or the last one down, does nothing.
+export async function moveHabitInRoutine(routineId, habitId, direction) {
+  if (direction !== -1 && direction !== 1) {
+    throw new Error('Direction must be -1 (up) or 1 (down).');
+  }
+
+  const links = readTable('routine_habits');
+  const ordered = linksForRoutine(routineId, links);
+  const index = ordered.findIndex((link) => link.habit_id === habitId);
+  if (index === -1) throw new Error('That habit is not in this routine.');
+
+  const swapWith = ordered[index + direction];
+  if (!swapWith) return false;
+
+  const moving = ordered[index];
+  [moving.position, swapWith.position] = [swapWith.position, moving.position];
+  writeTable('routine_habits', links);
   return true;
 }

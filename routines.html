@@ -6,20 +6,41 @@
   <title>Routines · Ultimate Habit Tracker</title>
   <link rel="stylesheet" href="css/styles.css">
   <script type="module" src="js/nav.js"></script>
+  <script type="module" src="js/routines.js"></script>
 </head>
 <body>
   <main>
     <h1>Routines</h1>
     <p>Group habits into routines, like a morning or evening routine.</p>
 
-    <section class="placeholder">
-      <h2>New routine</h2>
-      <p>Form with name and description goes here (Stage 7).</p>
+    <p id="message" class="message" role="alert" hidden></p>
+
+    <section class="panel">
+      <h2 id="form-heading">New routine</h2>
+      <form id="routine-form" class="stacked-form">
+        <label>
+          Name
+          <input type="text" name="name" required maxlength="100"
+                 placeholder="e.g. Morning routine">
+        </label>
+
+        <label>
+          Description <span class="muted">(optional)</span>
+          <textarea name="description" rows="2" maxlength="500"
+                    placeholder="e.g. Straight after waking up, before checking my phone"></textarea>
+        </label>
+
+        <div class="button-row">
+          <button type="submit" id="submit-button">Add routine</button>
+          <button type="button" id="cancel-edit" hidden>Cancel</button>
+        </div>
+      </form>
     </section>
 
-    <section class="placeholder">
+    <section class="panel">
       <h2>Your routines</h2>
-      <p>Each routine with its habits in order, add/remove and reorder buttons goes here (Stage 7).</p>
+      <ul id="routine-list" class="item-list"></ul>
+      <p id="routine-empty" class="muted" hidden>No routines yet. Add your first routine above.</p>
     </section>
   </main>
 </body>

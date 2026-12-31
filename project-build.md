@@ -194,19 +194,19 @@ tactic.io/
 ## Stage 7: Routines
 **Goal:** Group habits into routines, e.g. a morning routine.
 
-- [ ] Data in `store.js`: functions to get, create, update and delete routines, add or remove a habit, and reorder habits.
+- [x] Data in `store.js`: `getRoutines()`, `getRoutineHabits()`, `createRoutine()`, `updateRoutine()`, `deleteRoutine()`, `addHabitToRoutine()`, `removeHabitFromRoutine()`, `moveHabitInRoutine()`.
   - Routine fields: `id`, `name`, `description`, `created_at`.
   - Routine-habit link fields: `routine_id`, `habit_id`, `position` (to set the order). A habit can be in more than one routine.
   - Rules to enforce in `store.js`: deleting a routine removes its links but **not** its habits, and deleting a habit removes it from every routine.
-- [ ] `routines.html` + `js/routines.js`:
+- [x] `routines.html` + `js/routines.js`:
   - Create, edit and delete routines.
   - Add and remove habits in a routine.
   - Reorder habits with up and down buttons.
-- [ ] Dashboard: show each routine as a group with its habits' checkboxes and "3 of 5 done".
+- [x] Dashboard: show each routine as a group with its habits' checkboxes and "3 of 5 done".
 
 **Done when:**
-- [ ] You can build a morning routine of 3+ habits in a chosen order and tick them off from the dashboard.
-- [ ] Deleting a routine doesn't delete its habits.
+- [x] You can build a morning routine of 3+ habits in a chosen order and tick them off from the dashboard.
+- [x] Deleting a routine doesn't delete its habits.
 
 ---
 
