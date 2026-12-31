@@ -252,21 +252,21 @@ tactic.io/
 
 A **tactic** is a specific "if this happens, then I'll do that" plan. The **Basic Attack** is the default move for when no tactic fits: "Whenever I procrastinate, I will…"
 
-- [ ] Data in `store.js`: `getBasicAttack()`, `saveBasicAttack()` (creates it the first time, then updates the same one), `logBasicAttackUse()`, `getBasicAttackUses()` and `deleteBasicAttackUse()`.
+- [x] Data in `store.js`: `getBasicAttack()`, `saveBasicAttack()` (creates it the first time, then updates the same one), `logBasicAttackUse()`, `getBasicAttackUses()` and `deleteBasicAttackUse()`.
   - Basic Attack fields: `attack` (the action itself), `why` (optional: a reminder of why it matters), `updated_at`. There is only ever **one**.
   - Use fields: `id`, `used_on` (date), `note`, `created_at`.
-- [ ] `basic-attack.html` + `js/basic-attack.js`:
+- [x] `basic-attack.html` + `js/basic-attack.js`:
   - If none is set yet, show a form: "Whenever I procrastinate, I will…" plus an optional "Why".
   - If one is set, show it with an Edit button.
   - An "I used my Basic Attack" button with an optional note.
   - A count of uses in the last 7 days, plus a list of recent uses (delete one if it was logged by mistake).
-- [ ] **Always visible:** make the banner from Stage 1 show the real Basic Attack on every page, with a one-click "I used it" button. If none is set, the banner says "Set your Basic Attack →" instead.
-- [ ] Dashboard: show the Basic Attack near the top.
+- [x] **Always visible:** make the banner from Stage 1 show the real Basic Attack on every page, with a one-click "I used it" button. If none is set, the banner says "Set your Basic Attack →" instead.
+- [x] Dashboard: show the Basic Attack near the top.
 
 **Done when:**
-- [ ] With no Basic Attack saved, you're prompted to set one, and you can set and edit it.
-- [ ] Saving again updates the existing Basic Attack. There's never more than one.
-- [ ] The Basic Attack appears on every page, and "I used it" logs a use from any page.
+- [x] With no Basic Attack saved, you're prompted to set one, and you can set and edit it.
+- [x] Saving again updates the existing Basic Attack. There's never more than one.
+- [x] The Basic Attack appears on every page, and "I used it" logs a use from any page.
 
 ---
 

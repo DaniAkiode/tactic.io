@@ -567,3 +567,47 @@ export async function logTacticUse(tacticId, note = '', date = getLocalDate()) {
 export async function deleteTacticUse(id) {
   return remove('tactic_uses', id);
 }
+
+// ---------- Basic Attack (Stage 10) ----------
+// One go-to move for whenever you procrastinate: "Whenever I procrastinate, I will <attack>".
+// There is only ever ONE. Saving creates it the first time and updates it after that.
+
+function cleanBasicAttackFields({ attack, why = '' }) {
+  const clean = {
+    attack: String(attack ?? '').trim(),
+    why: String(why ?? '').trim(),
+  };
+  if (!clean.attack) throw new Error('Your Basic Attack needs an action.');
+  return clean;
+}
+
+// The Basic Attack, or null if it hasn't been set yet.
+export async function getBasicAttack() {
+  return readTable('basic_attacks')[0] ?? null;
+}
+
+export async function saveBasicAttack(fields) {
+  const clean = { ...cleanBasicAttackFields(fields), updated_at: new Date().toISOString() };
+  const existing = readTable('basic_attacks')[0];
+
+  if (existing) return update('basic_attacks', existing.id, clean);
+  return insert('basic_attacks', clean);
+}
+
+export async function getBasicAttackUses() {
+  return getAll('basic_attack_uses');
+}
+
+// Log that you used your Basic Attack (today by default). Needs one to be set first.
+export async function logBasicAttackUse(note = '', date = getLocalDate()) {
+  checkDate(date);
+  if (readTable('basic_attacks').length === 0) {
+    throw new Error('Set your Basic Attack first.');
+  }
+  return insert('basic_attack_uses', { used_on: date, note: cleanNote(note) });
+}
+
+// Delete one logged use, e.g. one logged by mistake.
+export async function deleteBasicAttackUse(id) {
+  return remove('basic_attack_uses', id);
+}

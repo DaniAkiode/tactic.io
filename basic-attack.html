@@ -6,25 +6,61 @@
   <title>Basic Attack · Ultimate Habit Tracker</title>
   <link rel="stylesheet" href="css/styles.css">
   <script type="module" src="js/nav.js"></script>
+  <script type="module" src="js/basic-attack.js"></script>
 </head>
 <body>
   <main>
     <h1>Basic Attack</h1>
-    <p>Your go-to move whenever you catch yourself procrastinating.</p>
+    <p>
+      Your go-to move whenever you catch yourself procrastinating.
+      A <a href="tactics.html">tactic</a> is for a specific situation; your Basic Attack is for when nothing more specific fits.
+    </p>
 
-    <section class="placeholder">
+    <p id="message" class="message" role="alert" hidden></p>
+
+    <section class="panel">
       <h2>Your Basic Attack</h2>
-      <p>"Whenever I procrastinate, I will…" plus an optional "Why", with set and edit, goes here (Stage 10).</p>
+
+      <!-- Shown once a Basic Attack is set -->
+      <div id="attack-display" hidden>
+        <p class="attack-text">
+          <strong>Whenever I procrastinate, I will</strong>
+          <span id="attack-value"></span>
+        </p>
+        <p id="why-value" class="muted"></p>
+        <button type="button" id="edit-button">Edit</button>
+      </div>
+
+      <!-- Shown when none is set yet, or when editing -->
+      <form id="attack-form" class="stacked-form" hidden>
+        <p id="attack-prompt" class="muted">You haven't set a Basic Attack yet. Pick one simple move you can always do.</p>
+
+        <label>
+          Whenever I procrastinate, I will…
+          <input type="text" name="attack" required maxlength="200"
+                 placeholder="e.g. put my phone in another room and work for 5 minutes">
+        </label>
+
+        <label>
+          Why <span class="muted">(optional)</span>
+          <textarea name="why" rows="2" maxlength="500"
+                    placeholder="A reminder of why this matters to you"></textarea>
+        </label>
+
+        <div class="button-row">
+          <button type="submit" id="save-button">Save Basic Attack</button>
+          <button type="button" id="cancel-edit" hidden>Cancel</button>
+        </div>
+      </form>
     </section>
 
-    <section class="placeholder">
-      <h2>Log a use</h2>
-      <p>"I used my Basic Attack" button with an optional note goes here (Stage 10).</p>
-    </section>
-
-    <section class="placeholder">
-      <h2>Recent uses</h2>
-      <p>Uses in the last 7 days and a list of recent uses go here (Stage 10).</p>
+    <section class="panel" id="uses-section" hidden>
+      <h2>Uses</h2>
+      <p id="uses-stats"></p>
+      <div class="button-row">
+        <button type="button" data-action="log-open" data-id="basic-attack">I used my Basic Attack</button>
+      </div>
+      <div id="log-area"></div>
     </section>
   </main>
 </body>

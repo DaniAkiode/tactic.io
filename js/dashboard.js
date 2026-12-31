@@ -1,9 +1,17 @@
 // Dashboard: today at a glance. Today's habits with checkboxes,
 // today's progress, routines, and active goals with their 7-day progress.
 
-import { getGoals, getHabits, getCompletions, getRoutines, getRoutineHabits } from './store.js';
+import {
+  getGoals,
+  getHabits,
+  getCompletions,
+  getRoutines,
+  getRoutineHabits,
+  getBasicAttack,
+  getBasicAttackUses,
+} from './store.js';
 import { formatDate, getLocalDate } from './utils.js';
-import { el, safely } from './ui.js';
+import { el, safely, BASIC_ATTACK_UPDATED } from './ui.js';
 import { buildDoneCheckbox, saveDoneCheckbox, habitCheckboxFrom } from './habit-checkbox.js';
 import { lastNDates, habitProgress } from './progress.js';
 
@@ -20,6 +28,7 @@ const activeGoals = document.getElementById('active-goals');
 const goalsEmpty = document.getElementById('goals-empty');
 const routinesList = document.getElementById('routines');
 const routinesEmpty = document.getElementById('routines-empty');
+const basicAttackBox = document.getElementById('basic-attack');
 
 // ---------- Header ----------
 
@@ -34,6 +43,40 @@ function renderHeader() {
     month: 'long',
     year: 'numeric',
   });
+}
+
+// ---------- Basic Attack ----------
+// The banner already has the "I used it" button; this section adds the "why"
+// and how often you've used it, as a reminder near the top of the dashboard.
+
+async function renderBasicAttack() {
+  const [basicAttack, uses] = await Promise.all([getBasicAttack(), getBasicAttackUses()]);
+
+  if (!basicAttack) {
+    const text = el('p', 'muted', 'No Basic Attack yet. ');
+    const link = el('a', '', 'Set your Basic Attack →');
+    link.href = 'basic-attack.html';
+    text.append(link);
+    basicAttackBox.replaceChildren(text);
+    return;
+  }
+
+  const attack = el('p', 'attack-text');
+  attack.append(el('strong', '', 'Whenever I procrastinate, I will '), basicAttack.attack);
+  const parts = [attack];
+
+  if (basicAttack.why) parts.push(el('p', 'muted', `Why: ${basicAttack.why}`));
+
+  const recent = new Set(lastNDates(PROGRESS_DAYS));
+  const count = uses.filter((use) => recent.has(use.used_on)).length;
+  const times = count === 1 ? '1 time' : `${count} times`;
+  const stats = el('p', '', `Used ${times} in the last ${PROGRESS_DAYS} days. `);
+  const link = el('a', '', 'View or add notes →');
+  link.href = 'basic-attack.html';
+  stats.append(link);
+  parts.push(stats);
+
+  basicAttackBox.replaceChildren(...parts);
 }
 
 // ---------- Data ----------
@@ -198,6 +241,7 @@ async function renderSummaries() {
 
 async function renderAll() {
   renderHeader();
+  await renderBasicAttack();
   const data = await loadData();
   renderTodayProgress(data);
   renderTodayHabits(data);
@@ -227,6 +271,9 @@ document.querySelector('main').addEventListener('change', (event) => {
     await renderSummaries();
   });
 });
+
+// Logging a use from the banner updates the count here.
+window.addEventListener(BASIC_ATTACK_UPDATED, () => safely(renderBasicAttack));
 
 // If the page stays open past midnight, refresh it when you come back.
 let shownDate = getLocalDate();

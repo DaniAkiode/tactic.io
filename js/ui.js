@@ -19,6 +19,15 @@ export function actionButton(label, action, id) {
   return button;
 }
 
+// The Basic Attack shows in several places on one page (banner, dashboard,
+// its own page). Whenever it's saved or a use is logged, this event is sent
+// so every place can refresh itself.
+export const BASIC_ATTACK_UPDATED = 'basic-attack-updated';
+
+export function notifyBasicAttackUpdated() {
+  window.dispatchEvent(new Event(BASIC_ATTACK_UPDATED));
+}
+
 // Messages use the <p id="message"> element at the top of each page.
 export function showMessage(text) {
   const message = document.getElementById('message');
